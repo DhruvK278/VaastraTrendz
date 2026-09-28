@@ -2,7 +2,8 @@
 
 **Live URL:** [https://vaastra-trendz.vercel.app/](https://vaastra-trendz.vercel.app/)
 
-VaastraTrendz is a full-stack, premium online clothing platform featuring a dark luxury design theme with gold accents. Originally conceptualized as an AI Virtual Try-on project, it has evolved into a fully-fledged e-commerce store with an integrated, intelligent AI customer support agent.
+**VaastraTrendz** is a full-stack e-commerce platform for premium fashion retail, featuring an intelligent AI-powered customer support. The platform provides end-to-end shopping functionality, including product discovery, cart management, secure order processing, and personalized customer assistance through a Retrieval-Augmented Generation (RAG) powered support agent that delivers accurate, context-aware responses.
+
 
 ## ✨ Features
 
