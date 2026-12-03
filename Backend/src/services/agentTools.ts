@@ -1,9 +1,7 @@
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../lib/prisma";
 import * as crypto from "crypto";
-
-const prisma = new PrismaClient();
 
 // 1. LOOKUP ORDER — Read-only, searches by ID or customer name
 export const lookupOrderTool = tool(
