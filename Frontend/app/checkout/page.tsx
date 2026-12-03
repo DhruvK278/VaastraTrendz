@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/app/context/CartContext";
 import Navbar from "@/app/components/Navbar";
 import { clothingItems } from "@/lib/data";
-import { ShieldCheck, Truck } from "lucide-react";
+import { ShieldCheck, Truck, CheckCircle2, Copy, Check } from "lucide-react";
 
 export default function CheckoutPage() {
   const router = useRouter();
   const { cartItems, clearCart } = useCart();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [confirmedOrderId, setConfirmedOrderId] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -60,9 +62,9 @@ export default function CheckoutPage() {
 
       if (!response.ok) throw new Error("Failed to place order.");
 
-      alert("Order placed successfully via Cash on Delivery!");
+      const data = await response.json();
+      setConfirmedOrderId(data.order?.id || null);
       clearCart();
-      router.push("/");
     } catch (error) {
       console.error(error);
       alert("There was an issue placing your order. Please try again.");
@@ -75,6 +77,74 @@ export default function CheckoutPage() {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
+
+  const handleCopyOrderId = async () => {
+    if (!confirmedOrderId) return;
+    await navigator.clipboard.writeText(confirmedOrderId);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  if (confirmedOrderId) {
+    return (
+      <div className="min-h-screen bg-[#0A0A0A] flex flex-col">
+        <Navbar />
+        <main className="flex-1 max-w-2xl mx-auto px-4 py-20 w-full flex items-center justify-center">
+          <div className="w-full bg-[#161616] border border-[#C9A96E]/25 p-10 text-center">
+            <CheckCircle2 className="w-12 h-12 text-[#C9A96E] mx-auto mb-4" />
+            <p className="text-[#C9A96E] text-xs tracking-[0.5em] uppercase mb-2" style={{ fontFamily: "'Jost', sans-serif" }}>
+              Order Confirmed
+            </p>
+            <h1
+              className="text-4xl font-light text-[#F5F0E8] mb-3"
+              style={{ fontFamily: "'Cormorant Garamond', serif", fontStyle: "italic" }}
+            >
+              Thank You for Your Order
+            </h1>
+            <p className="text-[#888] text-sm mb-8" style={{ fontFamily: "'Jost', sans-serif" }}>
+              Your Cash on Delivery order has been placed. Save your Order ID below for tracking or customer support.
+            </p>
+
+            <div className="bg-[#0A0A0A] border border-[#C9A96E]/20 p-4 mb-8 flex items-center justify-between gap-4">
+              <div className="text-left overflow-hidden">
+                <span className="block text-[#555] text-[10px] tracking-[0.2em] uppercase mb-1" style={{ fontFamily: "'Jost', sans-serif" }}>
+                  Order ID
+                </span>
+                <code className="text-[#C9A96E] text-sm break-all select-all">{confirmedOrderId}</code>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopyOrderId}
+                className="flex items-center gap-2 px-4 py-2 border border-[#C9A96E]/30 text-[#F5F0E8] hover:border-[#C9A96E] text-xs uppercase tracking-wider transition-colors flex-shrink-0"
+                style={{ fontFamily: "'Jost', sans-serif" }}
+              >
+                {copied ? <Check className="w-4 h-4 text-[#C9A96E]" /> : <Copy className="w-4 h-4 text-[#C9A96E]" />}
+                {copied ? "Copied" : "Copy"}
+              </button>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <button
+                type="button"
+                onClick={() => router.push("/")}
+                className="btn-gold-filled px-8 py-3"
+              >
+                Continue Shopping
+              </button>
+              <button
+                type="button"
+                onClick={() => router.push("/support")}
+                className="px-8 py-3 border border-[#C9A96E]/30 text-[#F5F0E8] hover:border-[#C9A96E] text-xs tracking-[0.2em] uppercase transition-colors"
+                style={{ fontFamily: "'Jost', sans-serif" }}
+              >
+                Customer Support
+              </button>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] flex flex-col">
